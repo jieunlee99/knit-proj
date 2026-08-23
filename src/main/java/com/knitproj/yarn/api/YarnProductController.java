@@ -1,0 +1,39 @@
+package com.knitproj.yarn.api;
+
+import com.knitproj.yarn.application.YarnProductService;
+import com.knitproj.yarn.domain.YarnProduct;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/yarn-products")
+public class YarnProductController {
+
+    private final YarnProductService yarnProductService;
+
+    @PostMapping
+    public ResponseEntity<YarnProductResponse> create(
+            @Valid @RequestBody YarnProductCreateRequest request
+    ) {
+        YarnProduct product = yarnProductService.create(request.toCommand());
+
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(product.getId())
+                .toUri();
+
+        return ResponseEntity
+                .created(location)
+                .body(YarnProductResponse.from(product));
+    }
+}

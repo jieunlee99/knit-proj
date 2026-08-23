@@ -26,7 +26,7 @@ public class YarnProduct {
     @Column(nullable = false, length = 200)
     private String fiberComposition;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(name = "length_per_100g", nullable = false, precision = 10, scale = 2)
     private BigDecimal lengthPer100g;
 
     public YarnProduct(
