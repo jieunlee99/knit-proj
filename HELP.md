@@ -1,7 +1,7 @@
 # Read Me First
 The following was discovered as part of building this project:
 
-* The original package name 'com.knit-proj' is invalid and this project uses 'com.knit_proj' instead.
+* The original package name 'com.knitproj' is invalid and this project uses 'com.knitproj' instead.
 
 # Getting Started
 
