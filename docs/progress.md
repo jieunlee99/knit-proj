@@ -4,10 +4,10 @@
 
 ## 현재 상태
 
-- 현재 브랜치: `feature/yarn-product-query`
+- 현재 브랜치: `feature/yarn-product-command`
 - 기준 브랜치: `main`
-- 진행 중인 목표: 실 상품 조회 기능 구현 완료 및 PR 준비
-- 다음 구현 목표: 실 상품 수정·삭제 API
+- 진행 중인 목표: 실 상품 수정·삭제 기능 구현 완료 및 PR 준비
+- 다음 구현 목표: 로트별 실 재고 도메인 설계
 
 ## 완료한 작업
 
@@ -45,6 +45,15 @@
 - `GlobalExceptionHandler`에서 미존재 상품을 `404 Not Found`로 변환
 - 오류 코드와 메시지를 포함하는 `ApiErrorResponse` 구현
 
+### 실 상품 수정·삭제
+
+- `PUT /api/yarn-products/{id}` 전체 필드 수정 구현
+- 수정 요청에 Bean Validation 적용
+- 엔티티 변경 메서드와 JPA 변경 감지 사용
+- `DELETE /api/yarn-products/{id}` 삭제 구현
+- 수정·삭제 대상이 없으면 기존 `404 Not Found` 오류 응답 재사용
+- 삭제 성공 시 `204 No Content` 반환
+
 ### 테스트
 
 - `YarnProduct` 도메인 테스트
@@ -52,8 +61,11 @@
 - `YarnProductService` 등록 테스트
 - `YarnProductService` 목록·단건·미존재 상품 조회 테스트
 - `YarnProductController` 목록·단건·404 응답 통합 테스트
+- `YarnProduct` 수정과 유효하지 않은 길이 테스트
+- `YarnProductService` 수정·삭제 테스트
+- `YarnProductController` 수정·삭제·검증·404 응답 통합 테스트
 - Spring 애플리케이션 컨텍스트 테스트
-- 2026-12-17 `./gradlew test` 전체 12개 테스트 통과
+- 2026-12-17 `./gradlew test` 전체 21개 테스트 통과
 
 ## 주요 설계 결정
 
@@ -66,29 +78,28 @@
 
 자세한 내용은 `docs/adr/0001-separate-yarn-product-and-stock.md`를 참고한다.
 
-## 현재 작업: 실 상품 조회
+## 현재 작업: 실 상품 수정·삭제
 
 구현할 API:
 
 ```text
-GET /api/yarn-products
-GET /api/yarn-products/{id}
+PUT /api/yarn-products/{id}
+DELETE /api/yarn-products/{id}
 ```
 
 완료 조건:
 
-- [x] 등록된 실 상품 목록을 조회할 수 있다.
-- [x] 등록된 상품이 없으면 빈 배열을 반환한다.
-- [x] ID로 실 상품 하나를 조회할 수 있다.
-- [x] 존재하지 않는 상품은 `404 Not Found`를 반환한다.
-- [x] 오류 응답에 오류 코드와 메시지가 포함된다.
+- [x] 실 상품의 모든 정보를 수정할 수 있다.
+- [x] 유효하지 않은 수정 요청은 `400 Bad Request`를 반환한다.
+- [x] 수정 대상이 없으면 `404 Not Found`를 반환한다.
+- [x] 실 상품을 삭제하고 `204 No Content`를 반환한다.
+- [x] 삭제 대상이 없으면 `404 Not Found`를 반환한다.
 - [x] 서비스 테스트가 통과한다.
 - [x] API 테스트가 통과한다.
 - [x] 전체 테스트가 통과한다.
 
 ## 아직 해결되지 않은 항목
 
-- 실 상품 수정·삭제 API가 없다.
 - 등록 API의 HTTP 계층 테스트가 아직 없다.
 - Bean Validation 오류의 공통 응답 형식이 없다.
 - Spring Security 의존성은 임시로 비활성화되어 있다.
@@ -97,11 +108,11 @@ GET /api/yarn-products/{id}
 
 ## 다음 작업
 
-1. 조회 기능 변경 사항 커밋 및 PR 작성
-2. `main` 병합 후 실 상품 수정·삭제 브랜치 생성
-3. 수정 가능한 상품 정보와 검증 규칙 확정
-4. 실 상품 수정 API와 테스트 구현
-5. 실 상품 삭제 API와 테스트 구현
+1. 수정·삭제 기능 변경 사항 커밋 및 PR 작성
+2. `main` 병합 후 실 재고 기능 브랜치 생성
+3. `YarnStock` 필드와 로트별 재고 규칙 확정
+4. `YarnProduct`와 `YarnStock` 연관관계 설계
+5. 보유 무게 기반 길이 계산 테스트 작성
 
 ## 작업 이력
 
@@ -116,3 +127,6 @@ GET /api/yarn-products/{id}
 - 실 상품 목록·단건 조회 API를 구현했다.
 - 미존재 상품에 대한 공통 404 JSON 응답을 구현했다.
 - 서비스 및 MockMvc 통합 테스트를 추가하고 전체 12개 테스트 통과를 확인했다.
+- 실 상품 전체 필드 수정 API와 삭제 API를 구현했다.
+- 수정 요청 검증과 수정·삭제 대상의 404 응답 테스트를 추가했다.
+- 전체 21개 테스트 통과를 확인했다.
