@@ -37,4 +37,24 @@ public class YarnProductService {
         return yarnProductRepository.findById(id)
                 .orElseThrow(() -> new YarnProductNotFoundException(id));
     }
+
+    @Transactional
+    public YarnProduct update(Long id, YarnProductUpdateCommand command) {
+        YarnProduct product = getById(id);
+
+        product.update(
+                command.brand(),
+                command.name(),
+                command.fiberComposition(),
+                command.lengthPer100g()
+        );
+
+        return product;
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        YarnProduct product = getById(id);
+        yarnProductRepository.delete(product);
+    }
 }

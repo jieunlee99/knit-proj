@@ -44,4 +44,20 @@ public class YarnProduct {
         this.fiberComposition = fiberComposition;
         this.lengthPer100g = lengthPer100g;
     }
+
+    public void update(
+            String brand,
+            String name,
+            String fiberComposition,
+            BigDecimal lengthPer100g
+    ) {
+        if (lengthPer100g == null || lengthPer100g.signum() <= 0) {
+            throw new IllegalArgumentException("100g당 길이는 0보다 커야 합니다.");
+        }
+
+        this.brand = brand;
+        this.name = name;
+        this.fiberComposition = fiberComposition;
+        this.lengthPer100g = lengthPer100g;
+    }
 }

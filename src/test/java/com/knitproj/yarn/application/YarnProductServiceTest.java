@@ -90,6 +90,39 @@ class YarnProductServiceTest {
                 .hasMessage("실 상품을 찾을 수 없습니다. id=999");
     }
 
+    @Test
+    void 실_상품을_수정할_수_있다() {
+        YarnProduct product = createProduct("Peer Gynt", "200");
+        YarnProductUpdateCommand command = new YarnProductUpdateCommand(
+                "Isager",
+                "Alpaca 2",
+                "알파카 50%, 울 50%",
+                new BigDecimal("250")
+        );
+
+        given(yarnProductRepository.findById(1L))
+                .willReturn(Optional.of(product));
+
+        YarnProduct updatedProduct = yarnProductService.update(1L, command);
+
+        assertThat(updatedProduct.getBrand()).isEqualTo("Isager");
+        assertThat(updatedProduct.getName()).isEqualTo("Alpaca 2");
+        assertThat(updatedProduct.getFiberComposition()).isEqualTo("알파카 50%, 울 50%");
+        assertThat(updatedProduct.getLengthPer100g()).isEqualByComparingTo("250");
+    }
+
+    @Test
+    void 실_상품을_삭제할_수_있다() {
+        YarnProduct product = createProduct("Peer Gynt", "200");
+
+        given(yarnProductRepository.findById(1L))
+                .willReturn(Optional.of(product));
+
+        yarnProductService.delete(1L);
+
+        verify(yarnProductRepository).delete(product);
+    }
+
     private YarnProduct createProduct(String name, String lengthPer100g) {
         return new YarnProduct(
                 "Sandnes Garn",
