@@ -1,10 +1,14 @@
 package com.knitproj.yarn.application;
 
 import com.knitproj.yarn.domain.YarnProduct;
+import com.knitproj.yarn.exception.YarnProductNotFoundException;
 import com.knitproj.yarn.repository.YarnProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,5 +27,14 @@ public class YarnProductService {
         );
 
         return yarnProductRepository.save(product);
+    }
+
+    public List<YarnProduct> getAll() {
+        return yarnProductRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+    }
+
+    public YarnProduct getById(Long id) {
+        return yarnProductRepository.findById(id)
+                .orElseThrow(() -> new YarnProductNotFoundException(id));
     }
 }
